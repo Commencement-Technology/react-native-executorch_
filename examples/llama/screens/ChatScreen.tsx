@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import SWMIcon from '../assets/icons/swm_icon.svg';
 import SendIcon from '../assets/icons/send_icon.svg';
 import Spinner from 'react-native-loading-spinner-overlay';
-import { LLAMA3_2_1B_QLORA_URL, useLLM } from 'react-native-executorch';
+import { LLAMA3_2_1B_QLORA, useLLM } from 'react-native-executorch';
 import PauseIcon from '../assets/icons/pause_icon.svg';
 import ColorPalette from '../colors';
 import Messages from '../components/Messages';
@@ -25,22 +25,19 @@ export default function ChatScreen() {
   const [isTextInputFocused, setIsTextInputFocused] = useState(false);
   const [userInput, setUserInput] = useState('');
   const llama = useLLM({
-    modelSource: LLAMA3_2_1B_QLORA_URL,
+    modelSource: LLAMA3_2_1B_QLORA,
     tokenizerSource: require('../assets/tokenizer.bin'),
     contextWindowLength: 6,
   });
   const textInputRef = useRef<TextInput>(null);
   useEffect(() => {
-    if (llama.response && !llama.isModelGenerating) {
-      appendToMessageHistory(llama.response, 'ai');
+    if (llama.response && !llama.isGenerating) {
+      appendToMessageHistory(llama.response, 'assistant');
     }
-  }, [llama.response, llama.isModelGenerating]);
+  }, [llama.response, llama.isGenerating]);
 
-  const appendToMessageHistory = (input: string, role: SenderType) => {
-    setChatHistory((prevHistory) => [
-      ...prevHistory,
-      { text: input, from: role },
-    ]);
+  const appendToMessageHistory = (content: string, role: SenderType) => {
+    setChatHistory((prevHistory) => [...prevHistory, { role, content }]);
   };
 
   const sendMessage = async () => {
@@ -54,28 +51,29 @@ export default function ChatScreen() {
     }
   };
 
-  return !llama.isModelReady ? (
+  return !llama.isReady ? (
     <Spinner
-      visible={!llama.isModelReady}
+      visible={!llama.isReady}
       textContent={`Loading the model ${(llama.downloadProgress * 100).toFixed(0)} %`}
     />
   ) : (
     <SafeAreaView style={styles.container}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <KeyboardAvoidingView
-          style={{ flex: 1 }}
+          style={styles.keyboardAvoidingView}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'android' ? 30 : 0}
         >
           <View style={styles.topContainer}>
             <SWMIcon width={45} height={45} />
+            <Text style={styles.textModelName}>Llama 3.2 1B QLoRA</Text>
           </View>
           {chatHistory.length ? (
             <View style={styles.chatContainer}>
               <Messages
                 chatHistory={chatHistory}
                 llmResponse={llama.response}
-                isModelGenerating={llama.isModelGenerating}
+                isGenerating={llama.isGenerating}
               />
             </View>
           ) : (
@@ -107,13 +105,13 @@ export default function ChatScreen() {
               <TouchableOpacity
                 style={styles.sendChatTouchable}
                 onPress={async () =>
-                  !llama.isModelGenerating && (await sendMessage())
+                  !llama.isGenerating && (await sendMessage())
                 }
               >
                 <SendIcon height={24} width={24} padding={4} margin={8} />
               </TouchableOpacity>
             )}
-            {llama.isModelGenerating && (
+            {llama.isGenerating && (
               <TouchableOpacity
                 style={styles.sendChatTouchable}
                 onPress={llama.interrupt}
@@ -132,9 +130,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
   topContainer: {
-    // flex: 1,
-    height: 50,
+    height: 68,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -142,6 +142,9 @@ const styles = StyleSheet.create({
   chatContainer: {
     flex: 10,
     width: '100%',
+  },
+  textModelName: {
+    color: ColorPalette.primary,
   },
   helloMessageContainer: {
     flex: 10,

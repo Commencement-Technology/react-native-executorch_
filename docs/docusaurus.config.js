@@ -1,16 +1,18 @@
 const lightCodeTheme = require('./src/theme/CodeBlock/highlighting-light.js');
 const darkCodeTheme = require('./src/theme/CodeBlock/highlighting-dark.js');
-// @ts-check
-const webpack = require('webpack');
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'React Native ExecuTorch',
+  tagline:
+    'Declarative way to run AI models in React Native on device, powered by ExecuTorch',
   favicon: 'img/favicon.ico',
 
   url: 'https://docs.swmansion.com',
 
   baseUrl: '/react-native-executorch/',
+
+  trailingSlash: false,
 
   organizationName: 'software-mansion',
   projectName: 'react-native-executorch',
@@ -27,7 +29,8 @@ const config = {
           breadcrumbs: false,
           sidebarPath: require.resolve('./sidebars.js'),
           sidebarCollapsible: false,
-          editUrl: 'https://github.com/software-mansion/react-native-executorch/edit/main/docs',
+          editUrl:
+            'https://github.com/software-mansion/react-native-executorch/edit/main/docs',
         },
         theme: {
           customCss: require.resolve('./src/css/index.css'),
@@ -36,6 +39,12 @@ const config = {
           trackingID: 'G-TJND8QJM9P',
           anonymizeIP: true,
         },
+        sitemap: {
+          changefreq: 'weekly',
+          priority: 0.5,
+          ignorePatterns: ['/tags/**'],
+          filename: 'sitemap.xml',
+        },
       }),
     ],
   ],
@@ -43,6 +52,9 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: 'dark',
+      },
       image: 'img/og-image.png',
       navbar: {
         title: 'React Native ExecuTorch',
@@ -53,17 +65,25 @@ const config = {
         },
         items: [
           {
-            href: 'https://github.com/software-mansion/react-native-executorch',
+            to: 'docs/fundamentals/getting-started',
+            activeBasePath: 'docs',
+            label: 'Docs',
             position: 'right',
-            className: 'header-github',
+          },
+          {
+            'href': 'https://discord.gg/ZGqqY55qkP',
+            'position': 'right',
+            'className': 'header-discord',
+            'aria-label': 'Discord server',
+          },
+          {
+            'href':
+              'https://github.com/software-mansion/react-native-executorch',
+            'position': 'right',
+            'className': 'header-github',
             'aria-label': 'GitHub repository',
           },
         ],
-      },
-      announcementBar: {
-        content: ' ',
-        backgroundColor: '#03c',
-        textColor: '#fff',
       },
       footer: {
         style: 'light',
@@ -72,13 +92,14 @@ const config = {
           'All trademarks and copyrights belong to their respective owners.',
       },
       prism: {
+        additionalLanguages: ['bash'],
         theme: lightCodeTheme,
         darkTheme: darkCodeTheme,
       },
       algolia: {
-        appId: '...',
-        apiKey: '...',
-        indexName: 'react-native-executorch',
+        appId: '9PIVJVUUXB',
+        apiKey: '8634751cfd500c6708f63ea5fc7446c6',
+        indexName: 'swmansion',
       },
     }),
 };
